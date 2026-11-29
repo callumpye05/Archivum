@@ -15,7 +15,11 @@ public class CharacterRelationship {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "relationship_id")
-    private Long id;
+    private Long relationshipId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "world_id", nullable = false)
+    private World world;
 
     @ManyToOne(fetch =FetchType.LAZY)
     @JoinColumn(name = "from_character_id", nullable = false)

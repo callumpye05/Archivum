@@ -28,7 +28,9 @@ public class GlobalExceptionHandler {
             LocationNotFoundByWorld.class,
             UserNotFound.class ,
             UserNotFoundByEmailOrUsername.class,
-            EmailVerificationTokenNotFound.class
+            EmailVerificationTokenNotFound.class,
+            CharacterRelationshipNotFound.class,
+            CharacterRelationshipNotFound.class
     })
     public ResponseEntity<ErrorResponseDto> handleNotFound(RuntimeException ex , WebRequest webRequest) {
         ErrorResponseDto buildError =build_error(webRequest.getDescription(false) , HttpStatus.NOT_FOUND, ex.getMessage() , LocalDateTime.now());
@@ -38,7 +40,8 @@ public class GlobalExceptionHandler {
     //409 CONFLICT
     @ExceptionHandler({
             UsernameAlreadyUsed.class,
-            EmailAlreadyUsed.class
+            EmailAlreadyUsed.class,
+            DuplicateCharacterRelationship.class
     })
     public ResponseEntity<ErrorResponseDto> handleConflict(RuntimeException ex, WebRequest webRequest) {
         ErrorResponseDto buildError = build_error(webRequest.getDescription(false), HttpStatus.CONFLICT, ex.getMessage(), LocalDateTime.now());
@@ -47,7 +50,8 @@ public class GlobalExceptionHandler {
 
     //400 BAD REQUEST
     @ExceptionHandler({
-            EmailVerificationTokenExpired.class
+            EmailVerificationTokenExpired.class,
+            InvalidCharacterRelationship.class
     })
     public ResponseEntity<ErrorResponseDto> handleBadRequest(RuntimeException ex, WebRequest webRequest) {
         ErrorResponseDto buildError=build_error(webRequest.getDescription(false), HttpStatus.BAD_REQUEST, ex.getMessage(), LocalDateTime.now());

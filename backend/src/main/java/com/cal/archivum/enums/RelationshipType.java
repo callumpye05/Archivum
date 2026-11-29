@@ -1,15 +1,18 @@
 package com.cal.archivum.enums;
-
 public enum RelationshipType {
-    PARENT,
-    CHILD,
-    SIBLING,
-    FRIEND,
-    ENEMY,
-    RIVAL,
-    LOVER,
-    PARTNER,
-    ALLY,
-    MENTOR,
-    APPRENTICE
+    SIBLING(true),
+    PARTNER(true),
+    PARENT(false),
+    CHILD(false),
+    ENEMY(false),
+    RIVAL(false);
+
+    private final boolean symmetric;
+    RelationshipType(boolean symmetric) {
+        this.symmetric =symmetric;
+    }
+
+    public boolean isSymmetric() {
+        return symmetric;
+    }
 }
