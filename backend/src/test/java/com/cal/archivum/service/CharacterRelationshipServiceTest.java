@@ -2,6 +2,7 @@ package com.cal.archivum.service;
 
 import com.cal.archivum.dto.impl.CharacterRelationshipResponseDto;
 import com.cal.archivum.dto.impl.CreateCharacterRelationshipDto;
+import com.cal.archivum.dto.impl.UpdateCharacterRelationshipDto;
 import com.cal.archivum.entity.CharacterRelationship;
 import com.cal.archivum.entity.User;
 import com.cal.archivum.entity.World;
@@ -107,7 +108,7 @@ class CharacterRelationshipServiceTest {
                 case "get" -> service.getCharacterRelationship(2L, 30L);
                 case "list" -> service.getRelationshipsByWorld(2L);
                 case "create" -> service.createCharacterRelationship(2L, new CreateCharacterRelationshipDto(10L, 11L, PARENT));
-                case "update" -> service.updateCharacterRelationship(2L, 30L, CHILD);
+                case "update" -> service.updateCharacterRelationship(2L, 30L, new UpdateCharacterRelationshipDto(CHILD));
                 case "delete" -> service.deleteCharacterRelationship(2L, 30L);
                 default -> fail("Unexpected operation");
             }
@@ -122,7 +123,7 @@ class CharacterRelationshipServiceTest {
         assertThrows(CharacterRelationshipNotFound.class, () -> {
             switch (operation) {
                 case "get" -> service.getCharacterRelationship(2L, 99L);
-                case "update" -> service.updateCharacterRelationship(2L, 99L, CHILD);
+                case "update" -> service.updateCharacterRelationship(2L, 99L, new UpdateCharacterRelationshipDto(CHILD));
                 case "delete" -> service.deleteCharacterRelationship(2L, 99L);
                 default -> fail("Unexpected operation");
             }
@@ -246,8 +247,9 @@ class CharacterRelationshipServiceTest {
     @Test
     void updatesOnlyType() {
         existingRelationship();
-        assertEquals(new CharacterRelationshipResponseDto(30L, 10L, 11L, ENEMY),service.updateCharacterRelationship(2L, 30L, ENEMY));
+        assertEquals(new CharacterRelationshipResponseDto(30L, 10L, 11L, ENEMY),service.updateCharacterRelationship(2L, 30L, new UpdateCharacterRelationshipDto(ENEMY)));
         assertEquals(30L, relationship.getRelationshipId());
+        assertEquals(ENEMY, relationship.getRelationshipType());
         assertSame(world, relationship.getWorld());
         assertSame(from, relationship.getFromCharacter());
         assertSame(to, relationship.getToCharacter());
@@ -257,12 +259,20 @@ class CharacterRelationshipServiceTest {
     @Test
     void updatingToCurrentTypeIsNoOp() {
         existingRelationship();
-        assertEquals(PARENT, service.updateCharacterRelationship(2L, 30L, PARENT).relationshipType());
+        assertEquals(PARENT, service.updateCharacterRelationship(2L, 30L, new UpdateCharacterRelationshipDto(PARENT)).relationshipType());
         verify(repository, never()).save(any());
     }
 
     @Test
     void rejectsNullUpdateType() {
+        existingRelationship();
+        assertThrows(InvalidCharacterRelationship.class, () -> service.updateCharacterRelationship(2L, 30L, new UpdateCharacterRelationshipDto(null)));
+        assertEquals(PARENT, relationship.getRelationshipType());
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void rejectsNullUpdateDto() {
         existingRelationship();
         assertThrows(InvalidCharacterRelationship.class, () -> service.updateCharacterRelationship(2L, 30L, null));
         assertEquals(PARENT, relationship.getRelationshipType());
@@ -273,7 +283,7 @@ class CharacterRelationshipServiceTest {
     void rejectsDuplicateProducingUpdate() {
         existingRelationship();
         when(repository.existsByFromCharacterAndToCharacterAndRelationshipType(from, to, ENEMY)).thenReturn(true);
-        assertThrows(DuplicateCharacterRelationship.class, () -> service.updateCharacterRelationship(2L, 30L, ENEMY));
+        assertThrows(DuplicateCharacterRelationship.class, () -> service.updateCharacterRelationship(2L, 30L, new UpdateCharacterRelationshipDto(ENEMY)));
         assertEquals(PARENT, relationship.getRelationshipType());
         verify(repository, never()).save(any());
     }
@@ -283,7 +293,7 @@ class CharacterRelationshipServiceTest {
         existingRelationship();
         when(repository.existsByFromCharacterAndToCharacterAndRelationshipType(from, to, SIBLING)).thenReturn(false);
         when(repository.existsByFromCharacterAndToCharacterAndRelationshipType(to, from, SIBLING)).thenReturn(true);
-        assertThrows(DuplicateCharacterRelationship.class, () -> service.updateCharacterRelationship(2L, 30L, SIBLING));
+        assertThrows(DuplicateCharacterRelationship.class, () -> service.updateCharacterRelationship(2L, 30L, new UpdateCharacterRelationshipDto(SIBLING)));
         assertEquals(PARENT, relationship.getRelationshipType());
         verify(repository, never()).save(any());
     }

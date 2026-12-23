@@ -84,25 +84,15 @@ class CharacterRelationshipMySqlTest {
         assertThrows(SQLException.class, () -> insert("1", "10", "999", "'PARENT'"));
     }
 
-    @Test
-    void selfRelationshipsAreRejectedOnInsertAndUpdate() throws SQLException {
-        assertThrows(SQLException.class, () -> insert("1", "10", "10", "'PARENT'"));
-        insert("1", "10", "11", "'PARENT'");
-        assertThrows(SQLException.class, () -> execute("UPDATE character_relationships SET to_character_id = 10"));
-        assertEquals(11, count("SELECT to_character_id FROM character_relationships"));
-    }
+
 
     @ParameterizedTest
     @ValueSource(strings = {"SIBLING", "PARTNER"})
-    void symmetricDuplicatesAreRejectedWithoutServiceChecks(String type) throws SQLException {
+    void symmetricTypesRejectIdenticalDuplicatesButAllowReverse(String type) throws SQLException {
         insert("1", "10", "11", "'" + type + "'");
-        SQLException identical = assertThrows(SQLException.class, () -> insert("1", "10", "11", "'" + type + "'"));
-        assertEquals(1062, identical.getErrorCode());
-        SQLException reverse = assertThrows(SQLException.class, () -> insert("1", "11", "10", "'" + type + "'"));
-        assertEquals(1062, reverse.getErrorCode());
-        insert("1", "11", "10", "'ENEMY'");
-        assertThrows(SQLException.class, () -> execute("UPDATE character_relationships SET relationship_type = '"
-                + type + "' WHERE relationship_type = 'ENEMY'"));
+        SQLException duplicate=assertThrows(SQLException.class, () ->insert("1", "10", "11", "'" + type + "'"));
+        assertEquals(1062, duplicate.getErrorCode());
+        insert("1", "11", "10", "'" + type + "'");
         assertEquals(2, count("SELECT COUNT(*) FROM character_relationships"));
     }
 

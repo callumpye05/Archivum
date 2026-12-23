@@ -2,6 +2,7 @@ package com.cal.archivum.service.impl;
 
 import com.cal.archivum.dto.impl.CharacterRelationshipResponseDto;
 import com.cal.archivum.dto.impl.CreateCharacterRelationshipDto;
+import com.cal.archivum.dto.impl.UpdateCharacterRelationshipDto;
 import com.cal.archivum.entity.CharacterRelationship;
 import com.cal.archivum.entity.World;
 import com.cal.archivum.entity.WorldCharacter;
@@ -76,17 +77,17 @@ public class CharacterRelationshipService implements ICharacterRelationshipServi
 
     @Override
     @Transactional
-    public CharacterRelationshipResponseDto updateCharacterRelationship(Long worldId, Long relationshipId,RelationshipType type) {
+    public CharacterRelationshipResponseDto updateCharacterRelationship(Long worldId, Long relationshipId, UpdateCharacterRelationshipDto dto) {
         requireOwnedWorld(worldId);
-        CharacterRelationship relationship = requireRelationship(worldId, relationshipId);
-        if (type ==null) {
+        CharacterRelationship relationship=requireRelationship(worldId, relationshipId);
+        if (dto == null || dto.relationshipType() == null) {
             throw new InvalidCharacterRelationship("Relationship type is required");
         }
-        if (relationship.getRelationshipType() ==type) {
+        if (relationship.getRelationshipType() == dto.relationshipType()) {
             return toDto(relationship);
         }
-        rejectDuplicate(relationship.getFromCharacter(), relationship.getToCharacter(), type);
-        relationship.setRelationshipType(type);
+        rejectDuplicate(relationship.getFromCharacter(), relationship.getToCharacter(), dto.relationshipType());
+        relationship.setRelationshipType(dto.relationshipType());
         return toDto(relationship);
     }
 
