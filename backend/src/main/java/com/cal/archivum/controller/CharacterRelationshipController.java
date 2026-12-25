@@ -1,9 +1,7 @@
 package com.cal.archivum.controller;
 
 
-import com.cal.archivum.dto.impl.CharacterRelationshipResponseDto;
-import com.cal.archivum.dto.impl.CreateCharacterRelationshipDto;
-import com.cal.archivum.dto.impl.UpdateCharacterRelationshipDto;
+import com.cal.archivum.dto.impl.*;
 import com.cal.archivum.service.ICharacterRelationshipService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -30,6 +28,17 @@ public class CharacterRelationshipController {
     public CharacterRelationshipResponseDto getCharacterRelationshipFromWorld(@PathVariable Long worldId , @PathVariable Long relationshipId) {
         return service.getCharacterRelationship(worldId,relationshipId);
     }
+
+    @GetMapping("/graph")
+    public GraphResponseDto getCharacterGraph(@PathVariable Long worldId) {
+        return service.getGraph(worldId);
+    }
+
+    @GetMapping("/graph/path/{sourceId}/{targetId}")
+    public ShortestPathResponseDto getShortestPath(@PathVariable Long worldId, @PathVariable Long sourceId, @PathVariable Long targetId) {
+        return service.findShortestPath(worldId, sourceId, targetId);
+    }
+
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)

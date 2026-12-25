@@ -5,7 +5,8 @@ public enum RelationshipType {
     PARENT(false),
     CHILD(false),
     ENEMY(false),
-    RIVAL(false);
+    RIVAL(false),
+    FRIEND(true);
 
     private final boolean symmetric;
     RelationshipType(boolean symmetric) {
