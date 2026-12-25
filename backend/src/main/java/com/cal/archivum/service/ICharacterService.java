@@ -3,9 +3,11 @@ package com.cal.archivum.service;
 import com.cal.archivum.dto.CharacterDto;
 import com.cal.archivum.dto.impl.CharacterResponseDto;
 import com.cal.archivum.dto.impl.CreateCharacterDto;
+import com.cal.archivum.dto.impl.GraphNodeDto;
 import com.cal.archivum.dto.impl.UpdateCharacterDto;
 import com.cal.archivum.entity.World;
 import com.cal.archivum.entity.WorldCharacter;
+import org.hibernate.graph.GraphNode;
 
 import java.util.List;
 

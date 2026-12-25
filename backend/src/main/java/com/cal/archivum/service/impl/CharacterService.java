@@ -3,6 +3,7 @@ package com.cal.archivum.service.impl;
 import com.cal.archivum.dto.CharacterDto;
 import com.cal.archivum.dto.impl.CharacterResponseDto;
 import com.cal.archivum.dto.impl.CreateCharacterDto;
+import com.cal.archivum.dto.impl.GraphNodeDto;
 import com.cal.archivum.dto.impl.UpdateCharacterDto;
 import com.cal.archivum.entity.User;
 import com.cal.archivum.entity.World;
@@ -16,6 +17,7 @@ import com.cal.archivum.service.ICharacterService;
 import com.cal.archivum.service.IUserService;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
