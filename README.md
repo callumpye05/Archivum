@@ -164,11 +164,9 @@ it also works hand in hand with my courses, reinforcing what I'm learning, as ri
 ## What am I working on right now? 
 
 
-As of October 2026 , my focus has been on email verification for new users. Essentially I've learnt to manipulate mailpit and spring mail. For the time being, I'm going to skip
-the front end aspect of a verification page, simply because I intend on redoing the front end myself, once my frontend skills catch up to my backend skills. Most of what I plan for the rest of
-October is the following : re-enable CSRF, implement GET/users/me , conduct research on Flyway in order for data migrations ( though much later as theory is needed) and finally a CI with Github Actions.
-As I continue, I will still dedicate time to doing smaller tasks, but these are the main tasks I'm setting for myself.
+As of November 2026 , my focus will be on adding core features to Archivum. most of my time has been spent around Authorization, Dev0ps and exception handling. 
+I believe right now, having accomplished what I already set out to do within the TODO, that I can take time to flesh out features. So far, I'm planning for a 
+character relationship graph, which will represent how every character within the world is connected. the goal is to later visualize this, but also offer a shortest path algorithm with BFS
+which will be able to determine the shortest path between two characters, based on their connections. for example the protagonist and the antagonist, just how far away are they?
 
-UPDATE : Session management is largely complete for now. It took longer than expected because the learning curve is steeper. Integration tests are still required. My next objective is to focus on fixing Exception handling and annotations within the different parts of the backend.
-I noticed through Madan Reddy's course, that my handling is quite weak and underdeveloped, and since system reliability is crucial, it seems like a neccessary step to take. 
-
+This ties into a course I have at uni focused on Graphs, I also have an exam this month, so it's good prep for me! 

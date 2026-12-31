@@ -1,0 +1,642 @@
+main:has(.relations) {
+  padding-block: 14px;
+}
+main:has(.relations) .world-heading {
+  padding: 0;
+  background: none;
+  color: var(--archive-ink);
+  box-shadow: none;
+  margin: 0;
+}
+main:has(.relations) .world-heading::before,
+main:has(.relations) .world-heading::after,
+main:has(.relations) .world-heading :is(.eyebrow, .actions),
+main:has(.relations) .description {
+  display: none;
+}
+main:has(.relations) .world-heading h1 {
+  font-size: 29px;
+  text-shadow: none;
+}
+main:has(.relations) .tabs {
+  margin-bottom: 12px;
+}
+.observatory {
+  --brass: #efd39a;
+  --divider: #d1d9bf40;
+  --light: #eef3e7;
+  background: #10332e;
+  color: var(--light);
+  border-radius: 4px;
+  box-shadow: 0 6px 21px #102e2617;
+}
+.map-tools,
+.map-panel,
+.map-foot,
+.map-key,
+.connections,
+.map-zoom {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.map-tools,
+.map-foot,
+.map-panel {
+  padding: 10px 16px;
+  flex-wrap: wrap;
+}
+.map-tools,
+.map-foot {
+  background: #173d35;
+}
+.map-tools {
+  border-bottom: 1px solid var(--divider);
+  border-radius: 4px 4px 0 0;
+}
+.map-tools svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  flex: none;
+}
+.observatory :is(.map-tools, .map-panel, .map-foot) :is(input, select, button) {
+  min-height: 39px;
+  padding: 7px 12px;
+  width: auto;
+  color: var(--light);
+  border-color: var(--divider);
+  border-radius: 3px;
+  background: #12352e;
+  font-size: 14px;
+  color-scheme: dark;
+}
+.observatory :is(.map-tools, .map-foot, .map-panel) button:hover:not(:disabled),
+.observatory .map-tools button[aria-expanded="true"] {
+  background: #295045;
+  border-color: #dbc8939c;
+  color: #ffe4ad;
+}
+.observatory :is(.map-tools, .map-panel) button.primary {
+  background: var(--brass);
+  border-color: transparent;
+  color: #13352d;
+  font-weight: 600;
+}
+.observatory :is(.map-tools, .map-panel) button.primary:hover:not(:disabled) {
+  background: #ffe5af;
+  color: #18362c;
+}
+.observatory :is(.map-tools, .map-panel, .map-foot) :focus-visible {
+  outline: 2px solid #ffe4a8;
+  outline-offset: 2px;
+}
+.observatory .map-tools button:first-child,
+.observatory .map-tools button[aria-label="Refresh graph"] {
+  background: transparent;
+  border-color: transparent;
+}
+.map-search {
+  position: relative;
+  flex: 1 1 150px;
+  min-width: 0;
+}
+.map-search svg {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--brass);
+  pointer-events: none;
+}
+.observatory .map-tools .map-search input {
+  width: 100%;
+  padding-left: 37px;
+  background: #0e2d28;
+}
+.map-search input::placeholder {
+  color: #b4c8bd;
+}
+.map-search > div {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 3;
+  max-height: 230px;
+  overflow: auto;
+  background: #11332d;
+  border: 1px solid #b2b58b;
+  width: 100%;
+  box-shadow: 0 10px 24px #051f1ba6;
+}
+.observatory .map-tools .map-search button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  overflow-wrap: anywhere;
+}
+.map-search p {
+  padding: 0 10px;
+}
+.map-panel {
+  border-bottom: 1px solid var(--divider);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.map-panel label {
+  flex: 1 1 135px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  color: var(--brass);
+  overflow-wrap: normal;
+}
+.observatory .map-panel label select {
+  flex: 1;
+  min-width: 0;
+  background: #21483e;
+}
+.map-panel [role] {
+  flex-basis: 100%;
+}
+.map-panel em {
+  font-style: normal;
+  color: var(--brass);
+}
+.map-panel [role="alert"] {
+  color: #ffbda9;
+}
+.observatory > .form-note {
+  color: var(--light);
+  padding: 0 16px;
+}
+.relationship-form {
+  display: grid;
+  gap: 14px;
+}
+.map-foot {
+  border-top: 1px solid var(--divider);
+  border-radius: 0 0 4px 4px;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #cadad0;
+  min-height: 60px;
+}
+.map-key {
+  gap: 20px;
+}
+.map-key span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.map-key span:before {
+  content: "";
+  width: 28px;
+  border-top: 2px dashed var(--brass);
+}
+.map-key span:first-child:before {
+  border: 0;
+  height: 10px;
+  background: var(--brass);
+  clip-path: polygon(0 43%, 70% 43%, 66% 0, 100% 50%, 66% 100%, 70% 57%, 0 57%);
+}
+.map-zoom {
+  gap: 0;
+}
+.observatory .map-zoom button {
+  min-width: 41px;
+  border-radius: 0;
+}
+.observatory .map-zoom button:not(:last-child) {
+  font-size: 19px;
+  padding: 3px;
+  border-right: none;
+}
+.map-foot aside {
+  flex: 1;
+  min-width: 0;
+  color: var(--light);
+  padding: 0;
+  border-bottom: none;
+}
+.map-foot h3 {
+  color: var(--brass);
+  font-size: 21px;
+  margin: 0;
+}
+.connections {
+  flex: 1 1 160px;
+  min-width: 0;
+  overflow: auto;
+  max-height: 100px;
+  flex-wrap: wrap;
+}
+.observatory .map-foot .danger {
+  color: #ffc4ad;
+}
+.observatory .map-foot button[aria-label="Close inspector"] {
+  font-size: 21px;
+  line-height: 1;
+  margin-left: auto;
+}
+.star-map > svg {
+  display: block;
+  width: 100%;
+  height: clamp(360px, calc(100svh - 314px), 850px);
+  background:
+    radial-gradient(ellipse at 50% 46%, #275d4b88, transparent 71%),
+    url("../assets/stars.svg"), #0b2926;
+  box-shadow: inset 0 0 80px #061d1ba3;
+  touch-action: none;
+  cursor: grab;
+}
+.map-panel + .star-map > svg {
+  height: clamp(330px, calc(100svh - 406px), 760px);
+}
+.compact .thread:not(.lit, :hover, :focus-visible) .strand {
+  stroke-width: 1.2;
+  opacity: 0.73;
+}
+.compact .dial {
+  opacity: 0.55;
+}
+.compact .mutual .strand {
+  stroke-dasharray: 4 4;
+}
+.star-map > svg:active {
+  cursor: grabbing;
+}
+.star-map > svg:focus-visible {
+  outline-offset: -4px;
+  outline-color: var(--brass);
+}
+.plate {
+  pointer-events: none;
+  fill: none;
+  stroke-width: 0.8;
+}
+.meridians {
+  stroke: #dbe0b935;
+}
+.azimuth {
+  stroke: #e6cc8b5e;
+}
+.frame {
+  stroke: #e5c27f99;
+}
+.star,
+.thread {
+  cursor: pointer;
+  transition: opacity 0.28s;
+}
+.star-map :is(.star, .thread):focus {
+  outline: none;
+}
+.star text,
+.thread-label {
+  text-anchor: middle;
+  user-select: none;
+  pointer-events: none;
+}
+.star text {
+  font-family: Georgia, serif;
+  fill: #fff6de;
+}
+.star .star-name {
+  paint-order: stroke;
+  stroke: #0f302a;
+  stroke-width: 5;
+  stroke-linejoin: round;
+  pointer-events: visiblePainted;
+  letter-spacing: 0.2px;
+}
+.star .core {
+  fill: url(#enamel);
+  stroke: #edd29a;
+  stroke-width: 1.25;
+}
+.dial {
+  stroke: #e4c487;
+  fill: none;
+  opacity: 0.82;
+  transition:
+    transform 0.65s cubic-bezier(0.2, 0.7, 0.25, 1),
+    opacity 0.24s;
+}
+.aura {
+  opacity: 0.55;
+  transition: opacity 0.3s;
+}
+.needle {
+  fill: #ffe9ad;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.star:is(:hover, :focus-visible, .lit) :is(.aura, .dial) {
+  opacity: 1;
+}
+.star:is(:hover, :focus-visible) .dial {
+  transform: rotate(35deg);
+}
+.star:is(.marked, :focus-visible) .dial {
+  transform: rotate(90deg);
+  stroke: #ffdb86;
+  stroke-width: 1.6;
+}
+.star:is(.marked, :focus-visible) .needle {
+  opacity: 1;
+}
+.star.lit .core {
+  stroke: #ffdf91;
+  stroke-width: 2;
+}
+.star.marked .core {
+  fill: #f4d392;
+}
+.star.marked .initial {
+  fill: #13382e;
+}
+.star.marked .star-name {
+  fill: #ffe0a2;
+}
+.star:focus-visible .core {
+  stroke: white;
+  stroke-width: 3;
+}
+.thread {
+  fill: none;
+  stroke: #ace1cf;
+}
+.thread:is(.ENEMY, .RIVAL) {
+  stroke: #e0a489;
+}
+.thread:is(.PARENT, .CHILD, .SIBLING) {
+  stroke: #e2c482;
+}
+.thread.PARTNER {
+  stroke: #f3d9bb;
+}
+.strand {
+  stroke-width: 1.65;
+  transition:
+    stroke 0.25s,
+    stroke-width 0.25s;
+}
+.mutual .strand {
+  stroke-dasharray: 7 4;
+  stroke-linecap: round;
+}
+.thread:is(.lit, :hover, :focus-visible) .strand {
+  stroke: #ffda82;
+  stroke-width: 2.6;
+}
+.thread:focus-visible .strand {
+  stroke: #fffde8;
+  stroke-width: 3.5;
+}
+.faint:not(:hover, :focus-visible) {
+  opacity: 0.5;
+}
+.thread.faint:not(:hover, :focus-visible) {
+  opacity: 0.16;
+}
+.caption {
+  cursor: pointer;
+  stroke: none;
+  fill: #13362f;
+}
+.caption rect {
+  stroke: #f2d59440;
+}
+.thread-label {
+  font: 13px system-ui;
+  fill: #fff1cf;
+}
+.caption:is(.active, :hover) rect {
+  stroke: #f2d594aa;
+}
+.trace,
+.pulse {
+  stroke: #fff8cc;
+  stroke-width: 3.5;
+  stroke-dasharray: 0.14 1;
+  stroke-linecap: round;
+  opacity: 0;
+  pointer-events: none;
+}
+.trace {
+  animation: travel var(--duration) linear var(--start);
+}
+.thread:is(.lit, :hover, :focus-visible) .pulse {
+  animation: travel 0.9s ease-out;
+}
+.traversed {
+  animation: arrive 0.24s ease-out var(--start) backwards;
+}
+.traversed .core {
+  animation: light-core 0.22s ease-out var(--start) backwards;
+}
+.traversed .initial {
+  animation: light-initial 0.22s ease-out var(--start) backwards;
+}
+@keyframes light-core {
+  from {
+    fill: #22483c;
+  }
+}
+@keyframes light-initial {
+  from {
+    fill: #fdf1cf;
+  }
+}
+.traversed .dial {
+  animation: turn 0.65s ease-out var(--start) backwards;
+}
+@keyframes travel {
+  from {
+    opacity: 1;
+    stroke-dashoffset: 0.15;
+  }
+  to {
+    opacity: 1;
+    stroke-dashoffset: -1;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0.42;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes turn {
+  from {
+    transform: rotate(0);
+  }
+  to {
+    transform: rotate(90deg);
+  }
+}
+@media (max-width: 900px) {
+  .map-hint {
+    display: none;
+  }
+  .map-tools,
+  .map-foot,
+  .map-panel {
+    padding: 9px;
+    gap: 6px;
+  }
+  .observatory .map-tools :is(button, input, select) {
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 760px) {
+  .map-tools {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .map-tools:has(.map-search) {
+    grid-template-columns: 1fr 1fr minmax(74px, 0.68fr) 40px;
+  }
+  .map-tools:has(.map-search) .primary {
+    grid-area: 2/3/3/5;
+  }
+  .map-tools:has(.map-search) button[aria-expanded]:not(:first-child) {
+    grid-area: 2/2;
+  }
+  .map-tools:has(.map-search) button[aria-label] {
+    grid-area: 1/4;
+  }
+  .map-search {
+    grid-column: 2/4;
+  }
+  .map-tools select {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .observatory .map-tools :is(button, input, select) {
+    min-height: 42px;
+    padding: 6px;
+    gap: 5px;
+  }
+  .observatory .map-tools .map-search input {
+    font-size: 16px;
+  }
+  .map-tools button:not(:first-child):not([aria-label]) svg {
+    display: none;
+  }
+  .map-panel label {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+    flex-basis: 40%;
+  }
+  .map-panel button:not([aria-label]) {
+    flex: auto;
+  }
+  .map-foot aside {
+    flex-basis: 100%;
+    position: relative;
+  }
+  .map-foot h3 {
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    flex-basis: 100%;
+    padding-right: 46px;
+  }
+  .map-foot:has(.connections) h3 {
+    padding-right: 227px;
+  }
+  .map-foot button[aria-label] {
+    min-height: 40px;
+  }
+  .map-foot button[aria-label="Close inspector"] {
+    position: absolute;
+    right: 0;
+    top: 0;
+  }
+  .map-foot:has(aside) {
+    position: relative;
+  }
+  .map-foot:has(aside) .map-zoom {
+    margin-left: auto;
+  }
+  .map-foot:has(.connections) .map-zoom {
+    position: absolute;
+    top: 9px;
+    right: 58px;
+  }
+  .map-foot .connections {
+    flex-wrap: nowrap;
+    padding: 4px;
+  }
+  .map-foot .connections button {
+    flex: none;
+    max-width: 95%;
+  }
+  .map-key {
+    gap: 10px;
+    font-size: 12px;
+  }
+  .map-key span {
+    gap: 4px;
+  }
+  .map-key span:before {
+    width: 18px;
+  }
+  .star-map > svg {
+    height: clamp(350px, calc(100svh - 390px), 680px);
+  }
+  .map-panel + .star-map > svg {
+    height: clamp(310px, calc(100svh - 532px), 640px);
+  }
+}
+@media (max-width: 370px) {
+  .map-tools:has(.map-search) {
+    grid-template-columns: 1fr 1fr;
+  }
+  .map-tools:has(.map-search) .map-search {
+    grid-area: 1/1/2/3;
+  }
+  .map-tools:has(.map-search) button[aria-label] {
+    grid-area: 1/2;
+    justify-self: end;
+    position: relative;
+  }
+  .observatory .map-tools .map-search input {
+    padding-right: 44px;
+  }
+  .map-tools:has(.map-search) .primary {
+    grid-area: 3/2;
+  }
+  .map-tools:has(.map-search) button[aria-expanded]:not(:first-child) {
+    grid-area: 3/1;
+  }
+  .map-tools select {
+    grid-area: 2/2;
+  }
+  .map-foot:has(.connections) h3 {
+    padding-right: 46px;
+  }
+  .map-foot:has(.connections) .map-zoom {
+    position: static;
+  }
+  .map-zoom {
+    margin-left: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .star-map * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

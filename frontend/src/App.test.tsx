@@ -1737,3 +1737,46 @@ it("retries verification explicitly and keys single-use requests by token in Str
     token: "b".repeat(64),
   });
 });
+
+it("searches descriptions and filters by species without fetching again", async () => {
+  const respond = apiFetch.getMockImplementation()!;
+  apiFetch.mockImplementation(async (path: string, options: RequestInit) =>
+    path === "/api/worlds/7/characters"
+      ? Response.json([character, {
+          ...character, characterId: 8, characterName: "Lyra",
+          characterSpecies: "Elf", characterDescription: "A cartographer",
+        }])
+      : respond(path, options),
+  );
+  await renderSignedIn("/worlds/7");
+  const count = calls.length;
+  await input("archive-search", " CARTOGRAPHER ");
+  expect(host.querySelectorAll(".entry-grid article")).toHaveLength(1);
+  expect(host.querySelector(".entry-grid h2")?.textContent).toBe("Lyra");
+  await input("category-filter", "Human");
+  expect(host.textContent).toContain("No matches found");
+  await click("Clear filters");
+  expect(host.querySelectorAll(".entry-grid article")).toHaveLength(2);
+  expect(document.activeElement?.id).toBe("archive-search");
+  expect(calls).toHaveLength(count);
+});
+
+it("opens the current record in the editor without losing the detail trigger", async () => {
+  await renderSignedIn("/worlds/7");
+  const trigger = host.querySelector<HTMLButtonElement>('[aria-label="View Test person"]')!;
+  trigger.focus();
+  apiFetch.mockResolvedValueOnce(Response.json({...character, characterDescription:"A revised biography"}));
+  await click("View");
+  await click("Edit character", host.querySelector("dialog")!);
+  expect(host.querySelector<HTMLTextAreaElement>("#characterDescription")?.value).toBe("A revised biography");
+  await click("Cancel");
+  expect(document.activeElement).toBe(trigger);
+});
+
+it("shows a single creation action for an empty archive", async () => {
+  empty = true;
+  await renderSignedIn();
+  expect(host.querySelectorAll("main .primary")).toHaveLength(1);
+  await click("＋ Create world");
+  expect(document.activeElement?.id).toBe("worldName");
+});

@@ -65,11 +65,10 @@
   overflow-wrap: anywhere;
 }
 .account-identity strong {
-  display: block;
-  margin-top: 6px;
+  font-weight: 600;
 }
 .account-signout {
   border-top: 1px solid #dce1d4;
-  margin-top: 24px;
-  padding-top: 16px;
+  margin-top: 14px;
+  padding-top: 12px;
 }

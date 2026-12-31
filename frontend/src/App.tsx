@@ -1,3 +1,4 @@
+import { Compass } from "./components/Compass";
 import { useEffect, useState } from "react";
 import { WorldsPage } from "./pages/WorldsPage";
 import { WorldDetailPage } from "./pages/WorldDetailPage";
@@ -7,6 +8,11 @@ import { AccountMenu } from "./components/AccountMenu";
 export default function App() {
   const auth = useAuth();
   const [hash, setHash] = useState(window.location.hash);
+  // Preserve the collection search while visiting a world, only for this session.
+  const [worldQuery, setWorldQuery] = useState("");
+  useEffect(() => {
+    if (auth.status !== "authenticated") setWorldQuery("");
+  }, [auth.status]);
   const [logoutError, setLogoutError] = useState("");
   const [loggingOut, setLoggingOut] = useState(false);
   useEffect(() => {
@@ -27,7 +33,6 @@ export default function App() {
   }, [hash, auth.status]);
   const match = hash.match(/^#\/worlds\/(\d+)$/);
   const register = hash === "#/register";
-  const pageTitle = match ? "World overview" : "Worlds";
   // Verification is public and must not wait for the session check.
   // EmailService sends a real path and query string.
   if (window.location.pathname === "/verify-email") {
@@ -82,31 +87,21 @@ export default function App() {
       >
         Skip to content
       </a>
-      <aside className="sidebar">
-        <a href="#/" className="brand">
-          <span className="brand-icon">A</span>Archivum
-          <span className="brand-sub">A PLACE FOR WORLDS</span>
-        </a>
-        <div className="sidebar-label">WORKSPACE</div>
-        <nav className="workspace-nav" aria-label="Workspace">
-          <a className="nav-link" href="#/" aria-current="page">
-            <span aria-hidden="true">◈</span> Worlds <span>↗</span>
-          </a>
-        </nav>
-        <div className="sidebar-note">
-          <span aria-hidden="true">✧</span>
-          <p>
-            Every world has no limits.
-            <br />
-            Keep yours here.
-          </p>
-        </div>
-      </aside>
       <div className="workspace">
-        <div className="topbar">
-          <span className="breadcrumb">
-            Personal archive <span className="slash">/</span> {pageTitle}
-          </span>
+        <header className="topbar">
+          <nav className="sidebar" aria-label="Workspace">
+            <a href="#/" className="brand">
+              <Compass />
+              Archivum
+            </a>
+            <a
+              className={match ? "nav-link back" : "nav-link"}
+              href="#/"
+              aria-current={match ? undefined : "page"}
+            >
+              {match ? "← All worlds" : "Worlds"}
+            </a>
+          </nav>
           <AccountMenu
             username={auth.username!}
             email={auth.email!}
@@ -130,7 +125,7 @@ export default function App() {
               }
             }}
           />
-        </div>
+        </header>
         <main id="main-content" tabIndex={-1}>
           {logoutError && (
             <p className="inline-error" role="alert">
@@ -140,12 +135,9 @@ export default function App() {
           {match ? (
             <WorldDetailPage key={match[1]} id={Number(match[1])} />
           ) : (
-            <WorldsPage />
+            <WorldsPage query={worldQuery} setQuery={setWorldQuery} />
           )}
         </main>
-        <footer className="app-footer">
-          Your imagination, thoughtfully archived.
-        </footer>
       </div>
     </div>
   );

@@ -7,13 +7,13 @@ import {
 
 // Validate the DTO boundary and retain only public response fields in state.
 // Missing fields are contract errors, not a reason to accept old entity shapes.
-function record(value: unknown): Record<string, unknown> {
+export function record(value: unknown): Record<string, unknown> {
   if (typeof value !== "object" || value === null || Array.isArray(value))
     throw new Error("Expected a response object");
   return Object.fromEntries(Object.entries(value));
 }
 
-function string(value: unknown): string {
+export function string(value: unknown): string {
   if (typeof value !== "string") throw new Error("Expected a string");
   return value;
 }
@@ -22,7 +22,7 @@ function nullableString(value: unknown): string | null {
   return value === null ? null : string(value);
 }
 
-function integer(value: unknown): number {
+export function integer(value: unknown): number {
   if (typeof value !== "number" || !Number.isSafeInteger(value))
     throw new Error("Expected an integer");
   return value;

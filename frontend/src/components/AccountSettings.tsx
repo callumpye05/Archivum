@@ -93,7 +93,7 @@ export function AccountSettings({
       </p>
       <p className="form-note">Current email: {currentEmail}</p>
       <form onSubmit={submit} aria-busy={busy}>
-        <fieldset className="form-fields registration-fields" disabled={busy}>
+        <fieldset className="form-fields registration-fields account-fields" disabled={busy}>
           <label htmlFor="account-username">
             Username
             <input
@@ -118,6 +118,7 @@ export function AccountSettings({
           <label htmlFor="account-password">
             New password
             <input
+              placeholder="8–100 characters"
               id="account-password"
               name="password"
               type="password"

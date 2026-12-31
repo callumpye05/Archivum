@@ -10,12 +10,14 @@ export function EntryDetail({
   id,
   kind,
   onClose,
+  onEdit,
 }: {
   worldId: number;
   worldName: string;
   id: number;
   kind: "characters" | "locations";
   onClose: () => void;
+  onEdit: (entry: WorldCharacter | Location) => void;
 }) {
   const { data, error, loading, reload } = useResource<
     WorldCharacter | Location
@@ -64,6 +66,20 @@ export function EntryDetail({
             </div>
           ))}
         </dl>
+      )}
+      {data && (
+        <div className="actions">
+          <button type="button" onClick={onClose}>
+            Close
+          </button>
+          <button
+            type="button"
+            className="primary"
+            onClick={() => onEdit(data)}
+          >
+            Edit {kind === "characters" ? "character" : "location"}
+          </button>
+        </div>
       )}
     </Modal>
   );
