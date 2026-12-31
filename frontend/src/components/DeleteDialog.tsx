@@ -8,7 +8,7 @@ export function DeleteDialog({
   onClose,
 }: {
   name: string;
-  kind: "world" | "character" | "location";
+  kind: "world" | "character" | "location" | "relationship";
   onDelete: () => Promise<void>;
   onClose: () => void;
 }) {

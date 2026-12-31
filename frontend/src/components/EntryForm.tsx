@@ -99,7 +99,10 @@ export function EntryForm({
           Number(value) < 0 ||
           Number(value) > 2147483647)
       )
-        errors[field.name] = "Enter a whole number from 0 to 2147483647.";
+        errors[field.name] =
+          Number(value) > 2147483647
+            ? "Use a whole number below 2,147,483,648."
+            : "Use a whole number of 0 or more.";
       else if (field.kind === "locationType" && !isLocationType(value))
         errors[field.name] = "Choose a location type.";
     }
@@ -198,9 +201,7 @@ export function EntryForm({
             })}
           </div>
         </fieldset>
-        {fields.some((field) => field.kind === "age") && (
-          <p className="form-note">Age must be a non-negative whole number.</p>
-        )}
+
         {error && (
           <p role="alert" className="inline-error">
             {error}
@@ -211,7 +212,11 @@ export function EntryForm({
             Cancel
           </button>
           <button className="primary" disabled={busy}>
-            {busy ? "Saving…" : "Save entry"}
+            {busy
+              ? "Saving…"
+              : title.startsWith("Create")
+                ? title
+                : "Save changes"}
           </button>
         </div>
       </form>

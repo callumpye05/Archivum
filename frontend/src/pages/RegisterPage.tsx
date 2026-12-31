@@ -48,7 +48,6 @@ export function RegisterPage() {
       className="entry-card registration-card"
       aria-labelledby="register-title"
     >
-      <p className="eyebrow">YOUR ARCHIVUM</p>
       <h2 id="register-title">
         {registered ? "Welcome to the archive" : "Create an account"}
       </h2>
@@ -71,7 +70,6 @@ export function RegisterPage() {
         </>
       ) : (
         <>
-          <p>Begin a home for your imagination.</p>
           <form onSubmit={submit} aria-busy={busy}>
             <fieldset
               className="registration-fields form-fields"
@@ -114,8 +112,8 @@ export function RegisterPage() {
               </label>
             </fieldset>
             <p className="form-note" id="password-note">
-              Your password is cleared when you submit. If registration fails,
-              enter it again to retry.
+              Use 8–100 characters. If registration fails, enter your password
+              again.
             </p>
             {error && (
               <p className="inline-error" role="alert">

@@ -1,3 +1,4 @@
+import { Compass } from "../components/Compass";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ApiError, UnconfirmedWriteError } from "../api/client";
 import { PanoramaViewer } from "../components/PanoramaViewer";
@@ -47,13 +48,13 @@ export function AuthLanding({
           }}
           className="brand"
         >
-          <span className="brand-icon">A</span>Archivum
-          <span className="brand-sub">A PLACE FOR WORLDS</span>
+          <Compass />
+          Archivum
         </button>
       </header>
       <main className="auth-main">
         <header className="auth-intro">
-          <p className="eyebrow">YOUR IMAGINATION, THOUGHTFULLY ARCHIVED</p>
+          <Compass />
           <h1>Every world begins with you.</h1>
           <p>
             A home for the people, places, and stories only you can imagine.
@@ -118,9 +119,6 @@ export function AuthLanding({
           )}
         </div>
       </main>
-      <footer className="auth-footer">
-        Every world has no limits. Keep yours here.
-      </footer>
     </div>
   );
 }
@@ -178,9 +176,8 @@ function LoginForm({
       className="entry-card registration-card"
       aria-labelledby="login-title"
     >
-      <p className="eyebrow">YOUR ARCHIVUM</p>
       <h2 id="login-title">Welcome back.</h2>
-      <p>Your worlds are waiting.</p>
+
       <form onSubmit={submit} aria-busy={busy}>
         <fieldset className="registration-fields form-fields" disabled={busy}>
           <label htmlFor="login-username">
