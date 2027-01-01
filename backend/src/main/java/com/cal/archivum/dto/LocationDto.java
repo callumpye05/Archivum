@@ -11,4 +11,12 @@ public interface LocationDto {
     LocationType locationType();
 
     String locationDesc();
+
+    Long locationPopulation();
+
+    String locationClimate();
+
+    String locationHistory();
+
+    String locationAtmosphere();
 }

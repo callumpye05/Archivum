@@ -145,7 +145,8 @@ class LocationServiceTest {
 
     @Test
     void createLocation_shouldSaveLocation_whenUserOwnsWorld() {
-        CreateLocationDto dto = new CreateLocationDto("Ironspire", LocationType.CITY, "A large industrial city.");
+        CreateLocationDto dto = new CreateLocationDto("Ironspire", LocationType.CITY, "A large industrial city.",
+                null, null, null, null);
         when(userService.getCurrentUser()).thenReturn(testUser);
         when(worldRepository.findByWorldIdAndOwner(2L, testUser)).thenReturn(Optional.of(testWorld));
         when(locationRepository.save(any(Location.class))).thenAnswer(invocation -> {
@@ -155,6 +156,10 @@ class LocationServiceTest {
         });
         LocationResponseDto result = locationService.createLocation(dto, 2L);
         assertNotNull(result);
+        assertNull(result.locationPopulation());
+        assertNull(result.locationClimate());
+        assertNull(result.locationHistory());
+        assertNull(result.locationAtmosphere());
         assertEquals(10L, result.locationId());
         assertEquals("Ironspire", result.locationName());
         assertEquals(LocationType.CITY, result.locationType());
@@ -168,7 +173,8 @@ class LocationServiceTest {
 
     @Test
     void createLocation_shouldThrow_whenUserDoesNotOwnWorld() {
-        CreateLocationDto dto = new CreateLocationDto("Ironspire", LocationType.CITY, "A large industrial city.");
+        CreateLocationDto dto = new CreateLocationDto("Ironspire", LocationType.CITY, "A large industrial city.",
+                null, null, null, null);
         when(userService.getCurrentUser()).thenReturn(testUser);
         when(worldRepository.findByWorldIdAndOwner(99L, testUser)).thenReturn(Optional.empty());
         assertThrows(WorldNotFound.class, () -> locationService.createLocation(dto, 99L));
@@ -177,7 +183,8 @@ class LocationServiceTest {
 
     @Test
     void createLocation_shouldMapEntityReturnedBySave() {
-        CreateLocationDto dto = new CreateLocationDto("Ironspire", LocationType.CITY, "A large industrial city.");
+        CreateLocationDto dto = new CreateLocationDto("Ironspire", LocationType.CITY, "A large industrial city.",
+                null, null, null, null);
         Location savedLocation = new Location();
         savedLocation.setId(42L);
         savedLocation.setLocationName("Persisted name");
@@ -199,7 +206,8 @@ class LocationServiceTest {
 
     @Test
     void updateLocation_shouldUpdateProvidedFields_whenOwnedByUser() {
-        UpdateLocationDto dto = new UpdateLocationDto("Ironspire Prime", LocationType.DISTRICT, "Updated location description.");
+        UpdateLocationDto dto = new UpdateLocationDto("Ironspire Prime", LocationType.DISTRICT, "Updated location description.",
+                null, null, null, null);
         when(userService.getCurrentUser()).thenReturn(testUser);
         when(locationRepository.findByIdAndWorldOwner(10L, testUser)).thenReturn(Optional.of(testLocation));
         when(locationRepository.save(testLocation)).thenReturn(testLocation);
@@ -214,7 +222,7 @@ class LocationServiceTest {
 
     @Test
     void updateLocation_shouldOnlyUpdateNonNullFields() {
-        UpdateLocationDto dto = new UpdateLocationDto(null, LocationType.LANDMARK, null);
+        UpdateLocationDto dto = new UpdateLocationDto(null, LocationType.LANDMARK, null, null, null, null, null);
         when(userService.getCurrentUser()).thenReturn(testUser);
         when(locationRepository.findByIdAndWorldOwner(10L, testUser)).thenReturn(Optional.of(testLocation));
         when(locationRepository.save(testLocation)).thenReturn(testLocation);
@@ -228,7 +236,7 @@ class LocationServiceTest {
 
     @Test
     void updateLocation_shouldThrow_whenLocationNotOwnedByCurrentUser() {
-        UpdateLocationDto dto = new UpdateLocationDto("Updated", LocationType.CITY, "Updated");
+        UpdateLocationDto dto = new UpdateLocationDto("Updated", LocationType.CITY, "Updated", null, null, null, null);
         when(userService.getCurrentUser()).thenReturn(testUser);
         when(locationRepository.findByIdAndWorldOwner(99L, testUser)).thenReturn(Optional.empty());
         assertThrows(LocationNotFound.class, () -> locationService.updateLocation(99L, dto));
@@ -258,7 +266,8 @@ class LocationServiceTest {
 
     @Test
     void transformFromDto_shouldCreateLocationWithCorrectWorld() {
-        CreateLocationDto dto = new CreateLocationDto("Ironspire", LocationType.CITY, "A large industrial city.");
+        CreateLocationDto dto = new CreateLocationDto("Ironspire", LocationType.CITY, "A large industrial city.",
+                null, null, null, null);
         Location result = locationService.transformFromDto(dto, testWorld);
         assertEquals("Ironspire", result.getLocationName());
         assertEquals(LocationType.CITY, result.getLocationType());
@@ -274,5 +283,38 @@ class LocationServiceTest {
         assertEquals(LocationType.CITY, result.locationType());
         assertEquals("A large industrial city.", result.locationDesc());
         assertEquals(2L, result.worldId());
+    }
+
+    @Test
+    void createLocation_shouldMapOptionalFieldsToSavedEntityAndResponse() {
+        CreateLocationDto dto = new CreateLocationDto("Aster", LocationType.ISLAND, "",
+                5000000000L, "Dry", "Founded in spring", "Quiet");
+        when(userService.getCurrentUser()).thenReturn(testUser);
+        when(worldRepository.findByWorldIdAndOwner(2L, testUser)).thenReturn(Optional.of(testWorld));
+        when(locationRepository.save(any(Location.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        LocationResponseDto result = locationService.createLocation(dto, 2L);
+        assertEquals(5000000000L, result.locationPopulation());
+        assertEquals("Dry", result.locationClimate());
+        assertEquals("Founded in spring", result.locationHistory());
+        assertEquals("Quiet", result.locationAtmosphere());
+    }
+
+    @Test
+    void updateLocation_shouldChangeOneOptionalFieldAndKeepTheOthers() {
+        testLocation.setLocationPopulation(5000000000L);
+        testLocation.setLocationClimate("Dry");
+        testLocation.setLocationHistory("Founded in spring");
+        testLocation.setLocationAtmosphere("Quiet");
+        when(userService.getCurrentUser()).thenReturn(testUser);
+        when(locationRepository.findByIdAndWorldOwner(10L, testUser)).thenReturn(Optional.of(testLocation));
+        when(locationRepository.save(testLocation)).thenReturn(testLocation);
+
+        UpdateLocationDto dto = new UpdateLocationDto(null, null, null, 0L, null, null, null);
+        LocationResponseDto result = locationService.updateLocation(10L, dto);
+        assertEquals(0L, result.locationPopulation());
+        assertEquals("Dry", result.locationClimate());
+        assertEquals("Founded in spring", result.locationHistory());
+        assertEquals("Quiet", result.locationAtmosphere());
     }
 }

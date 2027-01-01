@@ -51,6 +51,18 @@ public class WorldService implements IWorldService {
         if(dto.worldName() != null) {
             existingWorld.setWorldName(dto.worldName());
         }
+        if(dto.worldGenre() != null) {
+            existingWorld.setWorldGenre(dto.worldGenre());
+        }
+        if(dto.worldEra() != null) {
+            existingWorld.setWorldEra(dto.worldEra());
+        }
+        if(dto.worldHistory() != null) {
+            existingWorld.setWorldHistory(dto.worldHistory());
+        }
+        if(dto.worldNotes() != null) {
+            existingWorld.setWorldNotes(dto.worldNotes());
+        }
         World Updatedworld =  worldRepo.save(existingWorld);
         return toDto (Updatedworld);
     }
@@ -94,10 +106,15 @@ public class WorldService implements IWorldService {
         World world = new World();
         world.setWorldDesc(dto.worldDesc());
         world.setWorldName(dto.worldName());
+        world.setWorldGenre(dto.worldGenre());
+        world.setWorldEra(dto.worldEra());
+        world.setWorldHistory(dto.worldHistory());
+        world.setWorldNotes(dto.worldNotes());
         return world;
     }
     @Override
     public WorldResponseDto toDto(World world) {
-        return new WorldResponseDto(world.getWorldId() , world.getWorldName() , world.getWorldDesc());
+        return new WorldResponseDto(world.getWorldId(), world.getWorldName(), world.getWorldDesc(),
+                world.getWorldGenre(), world.getWorldEra(), world.getWorldHistory(), world.getWorldNotes());
     }
 }

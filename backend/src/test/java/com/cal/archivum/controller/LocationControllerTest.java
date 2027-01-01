@@ -11,6 +11,8 @@ import com.cal.archivum.security.ArchivumSecurityConfig;
 import com.cal.archivum.service.ILocationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -45,7 +47,8 @@ class LocationControllerTest {
 
     @BeforeEach
     void setUp() {
-        testLocation = new LocationResponseDto(10L, "Ironspire", LocationType.CITY, "A large industrial city.", 2L);
+        testLocation = new LocationResponseDto(10L, "Ironspire", LocationType.CITY, "A large industrial city.", 2L,
+                5000000000L, "Dry", "Founded in spring", "Quiet");
     }
 
     // SECURITY
@@ -60,7 +63,14 @@ class LocationControllerTest {
     @Test
     void getLocation_shouldReturn200_whenLocationExists() throws Exception {
         when(locationService.getLocation(10L)).thenReturn(testLocation);
-        mockMvc.perform(get("/locations/10")).andExpect(status().isOk()).andExpect(jsonPath("$.locationId").value(10L)).andExpect(jsonPath("$.locationName").value("Ironspire")).andExpect(jsonPath("$.locationType").value("CITY")).andExpect(jsonPath("$.locationDesc").value("A large industrial city.")).andExpect(jsonPath("$.worldId").value(2L)).andExpect(jsonPath("$.world").doesNotExist()).andExpect(jsonPath("$.owner").doesNotExist()).andExpect(jsonPath("$..userHashedPassword").doesNotExist());
+        mockMvc.perform(get("/locations/10")).andExpect(status().isOk()).andExpect(jsonPath("$.locationId").value(10L))
+                .andExpect(jsonPath("$.locationName").value("Ironspire")).andExpect(jsonPath("$.locationType").value("CITY"))
+                .andExpect(jsonPath("$.locationDesc").value("A large industrial city."))
+                .andExpect(jsonPath("$.worldId").value(2L)).andExpect(jsonPath("$.locationPopulation").value(5000000000L))
+                .andExpect(jsonPath("$.locationClimate").value("Dry"))
+                .andExpect(jsonPath("$.locationHistory").value("Founded in spring"))
+                .andExpect(jsonPath("$.locationAtmosphere").value("Quiet")).andExpect(jsonPath("$.world").doesNotExist())
+                .andExpect(jsonPath("$.owner").doesNotExist()).andExpect(jsonPath("$..userHashedPassword").doesNotExist());
         verify(locationService).getLocation(10L);
     }
 
@@ -111,7 +121,8 @@ class LocationControllerTest {
     // CREATE LOCATION
     @Test
     void createLocation_shouldReturn200_whenRequestIsValid() throws Exception {
-        CreateLocationDto dto = new CreateLocationDto("Ironshield", LocationType.CITY, "Industrial city");
+        CreateLocationDto dto = new CreateLocationDto("Ironshield", LocationType.CITY, "Industrial city",
+                null, null, null, null);
         when(locationService.createLocation(any(CreateLocationDto.class), eq(2L))).thenReturn(testLocation);
         mockMvc.perform(post("/worlds/2/locations").with(csrf()).contentType("application/json").content(objectMapper.writeValueAsString(dto))).andExpect(status().isOk()).andExpect(jsonPath("$.locationId").value(10L)).andExpect(jsonPath("$.locationName").value("Ironspire")).andExpect(jsonPath("$.locationType").value("CITY")).andExpect(jsonPath("$.worldId").value(2L)).andExpect(jsonPath("$.world").doesNotExist()).andExpect(jsonPath("$..userHashedPassword").doesNotExist());
         verify(locationService).createLocation(any(CreateLocationDto.class), eq(2L));
@@ -119,49 +130,50 @@ class LocationControllerTest {
 
     @Test
     void createLocation_shouldReturn400_whenNameIsBlank() throws Exception {
-        CreateLocationDto dto = new CreateLocationDto("   ", LocationType.CITY, "Industrial city");
+        CreateLocationDto dto = new CreateLocationDto("   ", LocationType.CITY, "Industrial city", null, null, null, null);
         mockMvc.perform(post("/worlds/2/locations").with(csrf()).contentType("application/json").content(objectMapper.writeValueAsString(dto))).andExpect(status().isBadRequest()).andExpect(jsonPath("$.errorCode").value(400)).andExpect(jsonPath("$.statusText").value("Bad Request")).andExpect(jsonPath("$.apiPath").value("uri=/worlds/2/locations")).andExpect(jsonPath("$.errorMessage").value("Location name cannot be null or empty")).andExpect(jsonPath("$.errorTime").isNotEmpty());
         verifyNoInteractions(locationService);
     }
 
     @Test
     void createLocation_shouldReturn400_whenTypeIsNull() throws Exception {
-        CreateLocationDto dto = new CreateLocationDto("Ironshield", null, "Industrial city");
+        CreateLocationDto dto = new CreateLocationDto("Ironshield", null, "Industrial city", null, null, null, null);
         mockMvc.perform(post("/worlds/2/locations").with(csrf()).contentType("application/json").content(objectMapper.writeValueAsString(dto))).andExpect(status().isBadRequest()).andExpect(jsonPath("$.errorCode").value(400)).andExpect(jsonPath("$.statusText").value("Bad Request")).andExpect(jsonPath("$.apiPath").value("uri=/worlds/2/locations")).andExpect(jsonPath("$.errorMessage").value("Location type cannot be null")).andExpect(jsonPath("$.errorTime").isNotEmpty());
         verifyNoInteractions(locationService);
     }
 
     @Test
     void createLocation_shouldReturn400_whenDescriptionIsNull() throws Exception {
-        CreateLocationDto dto = new CreateLocationDto("Ironshield", LocationType.CITY, null);
+        CreateLocationDto dto = new CreateLocationDto("Ironshield", LocationType.CITY, null, null, null, null, null);
         mockMvc.perform(post("/worlds/2/locations").with(csrf()).contentType("application/json").content(objectMapper.writeValueAsString(dto))).andExpect(status().isBadRequest()).andExpect(jsonPath("$.errorCode").value(400)).andExpect(jsonPath("$.statusText").value("Bad Request")).andExpect(jsonPath("$.apiPath").value("uri=/worlds/2/locations")).andExpect(jsonPath("$.errorMessage").value("Location description cannot be null")).andExpect(jsonPath("$.errorTime").isNotEmpty());
         verifyNoInteractions(locationService);
     }
 
     @Test
     void createLocation_shouldReturn400_whenNameExceeds100Characters() throws Exception {
-        CreateLocationDto dto = new CreateLocationDto("A".repeat(101), LocationType.CITY, "Industrial city");
+        CreateLocationDto dto = new CreateLocationDto("A".repeat(101), LocationType.CITY, "Industrial city",
+                null, null, null, null);
         mockMvc.perform(post("/worlds/2/locations").with(csrf()).contentType("application/json").content(objectMapper.writeValueAsString(dto))).andExpect(status().isBadRequest()).andExpect(jsonPath("$.errorCode").value(400)).andExpect(jsonPath("$.statusText").value("Bad Request")).andExpect(jsonPath("$.apiPath").value("uri=/worlds/2/locations")).andExpect(jsonPath("$.errorMessage").value("Max location size is 100")).andExpect(jsonPath("$.errorTime").isNotEmpty());
         verifyNoInteractions(locationService);
     }
 
     @Test
     void createLocation_shouldReturn400_whenDescriptionExceeds500Characters() throws Exception {
-        CreateLocationDto dto = new CreateLocationDto("Ironshield", LocationType.CITY, "A".repeat(501));
+        CreateLocationDto dto = new CreateLocationDto("Ironshield", LocationType.CITY, "A".repeat(501), null, null, null, null);
         mockMvc.perform(post("/worlds/2/locations").with(csrf()).contentType("application/json").content(objectMapper.writeValueAsString(dto))).andExpect(status().isBadRequest()).andExpect(jsonPath("$.errorCode").value(400)).andExpect(jsonPath("$.statusText").value("Bad Request")).andExpect(jsonPath("$.apiPath").value("uri=/worlds/2/locations")).andExpect(jsonPath("$.errorMessage").value("Max size for the location description is 500")).andExpect(jsonPath("$.errorTime").isNotEmpty());
         verifyNoInteractions(locationService);
     }
 
     @Test
     void createLocation_shouldReturn400_whenMultipleFieldsAreInvalid() throws Exception {
-        CreateLocationDto dto = new CreateLocationDto("", null, "Industrial city");
+        CreateLocationDto dto = new CreateLocationDto("", null, "Industrial city", null, null, null, null);
         mockMvc.perform(post("/worlds/2/locations").with(csrf()).contentType("application/json").content(objectMapper.writeValueAsString(dto))).andExpect(status().isBadRequest()).andExpect(jsonPath("$.errorCode").value(400)).andExpect(jsonPath("$.statusText").value("Bad Request")).andExpect(jsonPath("$.apiPath").value("uri=/worlds/2/locations")).andExpect(jsonPath("$.errorMessage", containsString("Location name cannot be null or empty"))).andExpect(jsonPath("$.errorMessage", containsString("Location type cannot be null"))).andExpect(jsonPath("$.errorTime").isNotEmpty());
         verifyNoInteractions(locationService);
     }
 
     @Test
     void createLocation_shouldReturn404_whenWorldDoesNotExist() throws Exception {
-        CreateLocationDto dto = new CreateLocationDto("Ironshield", LocationType.CITY, "A large city.");
+        CreateLocationDto dto = new CreateLocationDto("Ironshield", LocationType.CITY, "A large city.", null, null, null, null);
         when(locationService.createLocation(any(CreateLocationDto.class), eq(99L))).thenThrow(new WorldNotFound(99L));
         mockMvc.perform(post("/worlds/99/locations").with(csrf()).contentType("application/json").content(objectMapper.writeValueAsString(dto))).andExpect(status().isNotFound()).andExpect(jsonPath("$.errorCode").value(404)).andExpect(jsonPath("$.statusText").value("Not Found")).andExpect(jsonPath("$.apiPath").value("uri=/worlds/99/locations")).andExpect(jsonPath("$.errorMessage").isNotEmpty()).andExpect(jsonPath("$.errorTime").isNotEmpty());
         verify(locationService).createLocation(any(CreateLocationDto.class), eq(99L));
@@ -170,8 +182,10 @@ class LocationControllerTest {
     // UPDATE LOCATION
     @Test
     void updateLocation_shouldReturn200_whenRequestIsValid() throws Exception {
-        UpdateLocationDto dto = new UpdateLocationDto("Ironshield Prime", LocationType.DISTRICT, "Updated description");
-        LocationResponseDto updatedLocation = new LocationResponseDto(10L, "Ironshield Prime", LocationType.DISTRICT, "Updated description", 2L);
+        UpdateLocationDto dto = new UpdateLocationDto("Ironshield Prime", LocationType.DISTRICT, "Updated description",
+                null, null, null, null);
+        LocationResponseDto updatedLocation = new LocationResponseDto(10L, "Ironshield Prime", LocationType.DISTRICT, "Updated description", 2L,
+                null, null, null, null);
         when(locationService.updateLocation(eq(10L), any(UpdateLocationDto.class))).thenReturn(updatedLocation);
         mockMvc.perform(put("/locations/10").with(csrf()).contentType("application/json").content(objectMapper.writeValueAsString(dto))).andExpect(status().isOk()).andExpect(jsonPath("$.locationId").value(10L)).andExpect(jsonPath("$.locationName").value("Ironshield Prime")).andExpect(jsonPath("$.locationType").value("DISTRICT")).andExpect(jsonPath("$.locationDesc").value("Updated description")).andExpect(jsonPath("$.worldId").value(2L)).andExpect(jsonPath("$.world").doesNotExist()).andExpect(jsonPath("$..userHashedPassword").doesNotExist());
         verify(locationService).updateLocation(eq(10L), any(UpdateLocationDto.class));
@@ -179,28 +193,29 @@ class LocationControllerTest {
 
     @Test
     void updateLocation_shouldReturn400_whenNameIsBlank() throws Exception {
-        UpdateLocationDto dto = new UpdateLocationDto("   ", null, null);
+        UpdateLocationDto dto = new UpdateLocationDto("   ", null, null, null, null, null, null);
         mockMvc.perform(put("/locations/10").with(csrf()).contentType("application/json").content(objectMapper.writeValueAsString(dto))).andExpect(status().isBadRequest()).andExpect(jsonPath("$.errorCode").value(400)).andExpect(jsonPath("$.statusText").value("Bad Request")).andExpect(jsonPath("$.apiPath").value("uri=/locations/10")).andExpect(jsonPath("$.errorMessage").value("Location name cannot be blank")).andExpect(jsonPath("$.errorTime").isNotEmpty());
         verifyNoInteractions(locationService);
     }
 
     @Test
     void updateLocation_shouldReturn400_whenNameExceeds100Characters() throws Exception {
-        UpdateLocationDto dto = new UpdateLocationDto("A".repeat(101), null, null);
+        UpdateLocationDto dto = new UpdateLocationDto("A".repeat(101), null, null, null, null, null, null);
         mockMvc.perform(put("/locations/10").with(csrf()).contentType("application/json").content(objectMapper.writeValueAsString(dto))).andExpect(status().isBadRequest()).andExpect(jsonPath("$.errorCode").value(400)).andExpect(jsonPath("$.statusText").value("Bad Request")).andExpect(jsonPath("$.apiPath").value("uri=/locations/10")).andExpect(jsonPath("$.errorMessage").value("Location name must not exceed 100 characters")).andExpect(jsonPath("$.errorTime").isNotEmpty());
         verifyNoInteractions(locationService);
     }
 
     @Test
     void updateLocation_shouldReturn400_whenDescriptionExceeds500Characters() throws Exception {
-        UpdateLocationDto dto = new UpdateLocationDto(null, null, "A".repeat(501));
+        UpdateLocationDto dto = new UpdateLocationDto(null, null, "A".repeat(501), null, null, null, null);
         mockMvc.perform(put("/locations/10").with(csrf()).contentType("application/json").content(objectMapper.writeValueAsString(dto))).andExpect(status().isBadRequest()).andExpect(jsonPath("$.errorCode").value(400)).andExpect(jsonPath("$.statusText").value("Bad Request")).andExpect(jsonPath("$.apiPath").value("uri=/locations/10")).andExpect(jsonPath("$.errorMessage").value("Location description must not exceed 500 characters")).andExpect(jsonPath("$.errorTime").isNotEmpty());
         verifyNoInteractions(locationService);
     }
 
     @Test
     void updateLocation_shouldReturn404_whenLocationDoesNotExist() throws Exception {
-        UpdateLocationDto dto = new UpdateLocationDto("Updated", LocationType.CITY, "Updated description");
+        UpdateLocationDto dto = new UpdateLocationDto("Updated", LocationType.CITY, "Updated description",
+                null, null, null, null);
         when(locationService.updateLocation(eq(99L), any(UpdateLocationDto.class))).thenThrow(new LocationNotFound(99L));
         mockMvc.perform(put("/locations/99").with(csrf()).contentType("application/json").content(objectMapper.writeValueAsString(dto))).andExpect(status().isNotFound()).andExpect(jsonPath("$.errorCode").value(404)).andExpect(jsonPath("$.statusText").value("Not Found")).andExpect(jsonPath("$.apiPath").value("uri=/locations/99")).andExpect(jsonPath("$.errorMessage").isNotEmpty()).andExpect(jsonPath("$.errorTime").isNotEmpty());
         verify(locationService).updateLocation(eq(99L), any(UpdateLocationDto.class));
@@ -220,5 +235,38 @@ class LocationControllerTest {
         mockMvc.perform(delete("/locations/99").with(csrf())).andExpect(status().isNotFound()).andExpect(jsonPath("$.errorCode").value(404)).andExpect(jsonPath("$.statusText").value("Not Found")).andExpect(jsonPath("$.apiPath").value("uri=/locations/99")).andExpect(jsonPath("$.errorMessage").isNotEmpty()).andExpect(jsonPath("$.errorTime").isNotEmpty());
         verify(locationService).deleteLocation(99L);
     }
-}
 
+    @ParameterizedTest
+    @CsvSource({
+            "locationClimate, 150",
+            "locationHistory, 2000",
+            "locationAtmosphere, 1000"
+    })
+    void optionalText_shouldAcceptLimitAndRejectLongerValues(String field, int limit) throws Exception {
+        var body = objectMapper.createObjectNode();
+        body.put("locationName", "Reef");
+        body.put("locationType", "ISLAND");
+        body.put("locationDesc", "");
+        body.put(field, "a".repeat(limit));
+        mockMvc.perform(post("/worlds/2/locations").with(csrf()).contentType("application/json").content(body.toString()))
+                .andExpect(status().isOk());
+        mockMvc.perform(put("/locations/10").with(csrf()).contentType("application/json").content(body.toString()))
+                .andExpect(status().isOk());
+        body.put(field, "a".repeat(limit + 1));
+        mockMvc.perform(post("/worlds/2/locations").with(csrf()).contentType("application/json").content(body.toString()))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.errorMessage", containsString(limit + " characters")));
+        mockMvc.perform(put("/locations/10").with(csrf()).contentType("application/json").content(body.toString()))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.errorMessage", containsString(limit + " characters")));
+    }
+
+    @Test
+    void population_shouldRejectNegativeValuesOnCreateAndUpdate() throws Exception {
+        CreateLocationDto dto = new CreateLocationDto("Reef", LocationType.ISLAND, "", -1L, null, null, null);
+        String body = objectMapper.writeValueAsString(dto);
+        mockMvc.perform(post("/worlds/2/locations").with(csrf()).contentType("application/json").content(body))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.errorMessage").value("Location population cannot be negative"));
+        mockMvc.perform(put("/locations/10").with(csrf()).contentType("application/json").content(body))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.errorMessage").value("Location population cannot be negative"));
+        verifyNoInteractions(locationService);
+    }
+}

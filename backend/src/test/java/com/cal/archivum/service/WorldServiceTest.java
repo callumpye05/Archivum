@@ -117,7 +117,7 @@ class WorldServiceTest {
 
     @Test
     void createWorld_shouldAssignCurrentUserAsOwnerAndReturnSavedWorldDto() {
-        CreateWorldDto dto=new CreateWorldDto("Highberry", "A vast fortified bastion.");
+        CreateWorldDto dto=new CreateWorldDto("Highberry", "A vast fortified bastion.", null, null, null, null);
         when(userService.getCurrentUser()).thenReturn(testUser);
         when(worldRepo.save(any(World.class))).thenAnswer(invocation -> {
             World world=invocation.getArgument(0);
@@ -128,6 +128,10 @@ class WorldServiceTest {
         WorldResponseDto result=worldService.createWorld(dto);
 
         assertNotNull(result);
+        assertNull(result.worldGenre());
+        assertNull(result.worldEra());
+        assertNull(result.worldHistory());
+        assertNull(result.worldNotes());
         assertEquals(1L, result.worldId());
         assertEquals("Highberry", result.worldName());
         assertEquals("A vast fortified bastion.", result.worldDesc());
@@ -139,7 +143,7 @@ class WorldServiceTest {
 
     @Test
     void createWorld_shouldMapRepositoryReturnedEntityRatherThanOriginalReference() {
-        CreateWorldDto dto=new CreateWorldDto("Highberry", "A vast fortified bastion.");
+        CreateWorldDto dto=new CreateWorldDto("Highberry", "A vast fortified bastion.", null, null, null, null);
         when(userService.getCurrentUser()).thenReturn(testUser);
         when(worldRepo.save(any(World.class))).thenAnswer(invocation -> {
             World saved=new World();
@@ -163,7 +167,7 @@ class WorldServiceTest {
 
     @Test
     void updateWorld_shouldUpdateProvidedFields_whenOwnedByCurrentUser() {
-        UpdateWorldDto dto=new UpdateWorldDto("Highberry Prime", "An updated description.");
+        UpdateWorldDto dto=new UpdateWorldDto("Highberry Prime", "An updated description.", null, null, null, null);
         when(userService.getCurrentUser()).thenReturn(testUser);
         when(worldRepo.findByWorldIdAndOwner(1L, testUser)).thenReturn(Optional.of(testWorld));
         when(worldRepo.save(testWorld)).thenReturn(testWorld);
@@ -180,7 +184,7 @@ class WorldServiceTest {
 
     @Test
     void updateWorld_shouldOnlyUpdateNonNullFields() {
-        UpdateWorldDto dto=new UpdateWorldDto(null, "Only the description changed.");
+        UpdateWorldDto dto=new UpdateWorldDto(null, "Only the description changed.", null, null, null, null);
         when(userService.getCurrentUser()).thenReturn(testUser);
         when(worldRepo.findByWorldIdAndOwner(1L, testUser)).thenReturn(Optional.of(testWorld));
         when(worldRepo.save(testWorld)).thenReturn(testWorld);
@@ -194,7 +198,7 @@ class WorldServiceTest {
 
     @Test
     void updateWorld_shouldThrow_whenWorldNotOwnedByCurrentUser() {
-        UpdateWorldDto dto=new UpdateWorldDto("Updated", "Updated description");
+        UpdateWorldDto dto=new UpdateWorldDto("Updated", "Updated description", null, null, null, null);
         when(userService.getCurrentUser()).thenReturn(testUser);
         when(worldRepo.findByWorldIdAndOwner(99L, testUser)).thenReturn(Optional.empty());
 
@@ -235,7 +239,7 @@ class WorldServiceTest {
 
     @Test
     void transformFromDto_shouldCreateWorldFromDto_withoutAssigningOwner() {
-        CreateWorldDto dto=new CreateWorldDto("Novaris", "A technologically advanced world.");
+        CreateWorldDto dto=new CreateWorldDto("Novaris", "A technologically advanced world.", null, null, null, null);
 
         World result=worldService.transformFromDto(dto);
 
@@ -252,5 +256,36 @@ class WorldServiceTest {
         assertEquals(1L, result.worldId());
         assertEquals("Highberry", result.worldName());
         assertEquals("A vast fortified bastion that survived the collapse.", result.worldDesc());
+    }
+
+    @Test
+    void createWorld_shouldMapOptionalFieldsToSavedEntityAndResponse() {
+        CreateWorldDto dto = new CreateWorldDto("Aster", "", "Fantasy", "Bronze Age", "A flood", "Lost maps");
+        when(userService.getCurrentUser()).thenReturn(testUser);
+        when(worldRepo.save(any(World.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        WorldResponseDto result = worldService.createWorld(dto);
+        assertEquals("Fantasy", result.worldGenre());
+        assertEquals("Bronze Age", result.worldEra());
+        assertEquals("A flood", result.worldHistory());
+        assertEquals("Lost maps", result.worldNotes());
+    }
+
+    @Test
+    void updateWorld_shouldChangeOneOptionalFieldAndKeepTheOthers() {
+        testWorld.setWorldGenre("Fantasy");
+        testWorld.setWorldEra("Bronze Age");
+        testWorld.setWorldHistory("A flood");
+        testWorld.setWorldNotes("Lost maps");
+        when(userService.getCurrentUser()).thenReturn(testUser);
+        when(worldRepo.findByWorldIdAndOwner(1L, testUser)).thenReturn(Optional.of(testWorld));
+        when(worldRepo.save(testWorld)).thenReturn(testWorld);
+
+        UpdateWorldDto dto = new UpdateWorldDto(null, null, null, "Age of Sail", null, null);
+        WorldResponseDto result = worldService.updateWorld(1L, dto);
+        assertEquals("Fantasy", result.worldGenre());
+        assertEquals("Age of Sail", result.worldEra());
+        assertEquals("A flood", result.worldHistory());
+        assertEquals("Lost maps", result.worldNotes());
     }
 }

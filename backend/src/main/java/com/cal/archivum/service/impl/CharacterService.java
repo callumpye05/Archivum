@@ -87,6 +87,27 @@ public class CharacterService implements ICharacterService {
         if(dto.characterNationality() != null) {
             existingCharacter.setCharacterNationality(dto.characterNationality());
         }
+        if(dto.characterAlias() != null) {
+            existingCharacter.setCharacterAlias(dto.characterAlias());
+        }
+        if(dto.characterGender() != null) {
+            existingCharacter.setCharacterGender(dto.characterGender());
+        }
+        if(dto.characterOccupation() != null) {
+            existingCharacter.setCharacterOccupation(dto.characterOccupation());
+        }
+        if(dto.characterAppearance() != null) {
+            existingCharacter.setCharacterAppearance(dto.characterAppearance());
+        }
+        if(dto.characterPersonality() != null) {
+            existingCharacter.setCharacterPersonality(dto.characterPersonality());
+        }
+        if(dto.characterBackground() != null) {
+            existingCharacter.setCharacterBackground(dto.characterBackground());
+        }
+        if(dto.characterMotivation() != null) {
+            existingCharacter.setCharacterMotivation(dto.characterMotivation());
+        }
         WorldCharacter updatedCharacter =  characterRepo.save(existingCharacter);
         return toDto(updatedCharacter);
     }
@@ -109,6 +130,13 @@ public class CharacterService implements ICharacterService {
         character.setCharacterDescription(dto.characterDescription());
         character.setWorld(world);
 
+        character.setCharacterAlias(dto.characterAlias());
+        character.setCharacterGender(dto.characterGender());
+        character.setCharacterOccupation(dto.characterOccupation());
+        character.setCharacterAppearance(dto.characterAppearance());
+        character.setCharacterPersonality(dto.characterPersonality());
+        character.setCharacterBackground(dto.characterBackground());
+        character.setCharacterMotivation(dto.characterMotivation());
         return character;
 
     }
@@ -116,6 +144,11 @@ public class CharacterService implements ICharacterService {
     @Override
     public CharacterResponseDto toDto(WorldCharacter character) {
         World world = character.getWorld();
-        return new CharacterResponseDto(character.getCharacterId(),character.getCharacterName() , character.getCharacterSpecies() , character.getAge() , character.getCharacterDescription(), character.getCharacterNationality(), world.getWorldId());
+        return new CharacterResponseDto(character.getCharacterId(), character.getCharacterName(),
+                character.getCharacterSpecies(), character.getAge(), character.getCharacterDescription(),
+                character.getCharacterNationality(), world.getWorldId(), character.getCharacterAlias(),
+                character.getCharacterGender(), character.getCharacterOccupation(),
+                character.getCharacterAppearance(), character.getCharacterPersonality(),
+                character.getCharacterBackground(), character.getCharacterMotivation());
     }
 }

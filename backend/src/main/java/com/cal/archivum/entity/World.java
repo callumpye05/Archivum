@@ -29,6 +29,17 @@ public class World {
     @Column(name = "world_desc")
     private String worldDesc;
 
+    @Column(name = "world_genre", length = 100)
+    private String worldGenre;
+
+    @Column(name = "world_era", length = 150)
+    private String worldEra;
+
+    @Column(name = "world_history", columnDefinition = "TEXT")
+    private String worldHistory;
+
+    @Column(name = "world_notes", columnDefinition = "TEXT")
+    private String worldNotes;
 
     @Column(name = "created_at")
     private Instant createdAt;

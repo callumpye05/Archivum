@@ -12,5 +12,18 @@ public record UpdateWorldDto(
         String worldName ,
 
         @Size(max = 500 , message = "World description size cannot exceed 500 characters")
-        String worldDesc) implements WorldDto {
-}
+        String worldDesc,
+
+        @Size(max = 100, message = "World genre must not exceed 100 characters")
+        String worldGenre,
+
+        @Size(max = 150, message = "World era must not exceed 150 characters")
+        String worldEra,
+
+        @Size(max = 3000, message = "World history must not exceed 3000 characters")
+        String worldHistory,
+
+        @Size(max = 2000, message = "World notes must not exceed 2000 characters")
+        String worldNotes
+
+) implements WorldDto {}

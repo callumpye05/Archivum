@@ -27,7 +27,19 @@ public class Location {
     @Column(name="location_desc")
     private String locationDescription;
 
-    @Column(name="created_at" , nullable = false)
+    @Column(name = "location_population")
+    private Long locationPopulation;
+
+    @Column(name = "location_climate", length = 150)
+    private String locationClimate;
+
+    @Column(name = "location_history", columnDefinition = "TEXT")
+    private String locationHistory;
+
+    @Column(name = "location_atmosphere", columnDefinition = "TEXT")
+    private String locationAtmosphere;
+
+    @Column(name = "created_at" , nullable = false)
     private Instant createdAt;
 
     @JoinColumn(name = "world_id" , nullable = false)

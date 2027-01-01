@@ -76,6 +76,18 @@ public class LocationService implements ILocationService {
         if(dto.locationType() != null) {
            existingLocation.setLocationType(dto.locationType());
         }
+        if(dto.locationPopulation() != null) {
+            existingLocation.setLocationPopulation(dto.locationPopulation());
+        }
+        if(dto.locationClimate() != null) {
+            existingLocation.setLocationClimate(dto.locationClimate());
+        }
+        if(dto.locationHistory() != null) {
+            existingLocation.setLocationHistory(dto.locationHistory());
+        }
+        if(dto.locationAtmosphere() != null) {
+            existingLocation.setLocationAtmosphere(dto.locationAtmosphere());
+        }
         Location updatedLocation = locationRepository.save(existingLocation);
         return toDto(updatedLocation);
     }
@@ -96,13 +108,19 @@ public class LocationService implements ILocationService {
         location.setLocationType(dto.locationType());
         location.setLocationDescription(dto.locationDesc());
         location.setWorld(world);
+        location.setLocationPopulation(dto.locationPopulation());
+        location.setLocationClimate(dto.locationClimate());
+        location.setLocationHistory(dto.locationHistory());
+        location.setLocationAtmosphere(dto.locationAtmosphere());
         return location;
     }
 
     @Override
     public LocationResponseDto toDto(Location location) {
         World world = location.getWorld();
-        return new LocationResponseDto(location.getId() , location.getLocationName() , location.getLocationType() , location.getLocationDescription(),world.getWorldId());
+        return new LocationResponseDto(location.getId(), location.getLocationName(), location.getLocationType(),
+                location.getLocationDescription(), world.getWorldId(), location.getLocationPopulation(),
+                location.getLocationClimate(), location.getLocationHistory(), location.getLocationAtmosphere());
     }
 }
 

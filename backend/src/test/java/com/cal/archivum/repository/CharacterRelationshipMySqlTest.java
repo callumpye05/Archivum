@@ -1,5 +1,6 @@
 package com.cal.archivum.repository;
 
+import com.cal.archivum.enums.LocationType;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,19 +23,36 @@ class CharacterRelationshipMySqlTest {
     static MySQLContainer mysql = new MySQLContainer("mysql:8.4");
 
     @BeforeAll
-    static void migrate() {
-        Flyway flyway = Flyway.configure().dataSource(mysql.getJdbcUrl(), mysql.getUsername(), mysql.getPassword())
-                .locations("classpath:sql/migration").load();
+    static void migrate() throws SQLException {
+        var config = Flyway.configure().dataSource(mysql.getJdbcUrl(), mysql.getUsername(), mysql.getPassword())
+                .locations("classpath:sql/migration");
+        Flyway flyway = config.target("2").load();
         assertEquals(2, flyway.migrate().migrationsExecuted);
         assertEquals("2", flyway.info().current().getVersion().getVersion());
+        seedRecords();
+        execute("INSERT INTO locations (location_name, location_type, world_id) VALUES ('Old town', 'CITY', 1)");
+        insert("1", "10", "11", "'PARENT'");
+
+        flyway = config.target("latest").load();
+        assertEquals(1, flyway.migrate().migrationsExecuted);
+        assertEquals("3", flyway.info().current().getVersion().getVersion());
         assertEquals(0, flyway.migrate().migrationsExecuted);
+        assertEquals(1, count("SELECT COUNT(*) FROM worlds WHERE world_name = 'First' AND world_history IS NULL"));
+        assertEquals(3, count("SELECT COUNT(*) FROM characters WHERE character_alias IS NULL"));
+        assertEquals(1, count("SELECT COUNT(*) FROM locations WHERE location_type = 'CITY' AND location_population IS NULL"));
+        assertEquals(1, count("SELECT COUNT(*) FROM character_relationships WHERE relationship_type = 'PARENT'"));
     }
 
     @BeforeEach
     void seed() throws SQLException {
+        seedRecords();
+    }
+
+    private static void seedRecords() throws SQLException {
         // Only the disposable test container is changed; parent fixtures exercise the relationship constraints.
         execute("DELETE FROM character_relationships");
         execute("DELETE FROM characters");
+        execute("DELETE FROM locations");
         execute("DELETE FROM worlds");
         execute("DELETE FROM users");
         execute("INSERT INTO users (user_id, email, user_name, password_hash, created_at) "
@@ -65,6 +83,20 @@ class CharacterRelationshipMySqlTest {
     private static void insert(String world, String from, String to, String type) throws SQLException {
         execute("INSERT INTO character_relationships (world_id, from_character_id, to_character_id, relationship_type) "
                 + "VALUES (" + world + ", " + from + ", " + to + ", " + type + ")");
+    }
+
+    @Test
+    void expandedAttributesSupportLongTextBigintAndEveryLocationType() throws SQLException {
+        execute("UPDATE worlds SET world_history = REPEAT('w', 3000) WHERE world_id = 1");
+        execute("UPDATE characters SET character_background = REPEAT('c', 2000) WHERE character_id = 10");
+        assertEquals(3000, count("SELECT CHAR_LENGTH(world_history) FROM worlds WHERE world_id = 1"));
+        assertEquals(2000, count("SELECT CHAR_LENGTH(character_background) FROM characters WHERE character_id = 10"));
+        for (LocationType type : LocationType.values()) {
+            execute("INSERT INTO locations (location_name, location_type, world_id, location_population, location_history) "
+                    + "VALUES ('Place', '" + type + "', 1, 5000000000, REPEAT('l', 2000))");
+        }
+        assertEquals(LocationType.values().length, count("SELECT COUNT(DISTINCT location_type) FROM locations "
+                + "WHERE location_population = 5000000000 AND CHAR_LENGTH(location_history) = 2000"));
     }
 
     @Test

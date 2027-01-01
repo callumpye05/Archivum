@@ -32,6 +32,27 @@ public class WorldCharacter {
     @Column(name = "character_nationality")
     private String characterNationality;
 
+    @Column(name = "character_alias", length = 100)
+    private String characterAlias;
+
+    @Column(name = "character_gender", length = 100)
+    private String characterGender;
+
+    @Column(name = "character_occupation", length = 150)
+    private String characterOccupation;
+
+    @Column(name = "character_appearance", columnDefinition = "TEXT")
+    private String characterAppearance;
+
+    @Column(name = "character_personality", columnDefinition = "TEXT")
+    private String characterPersonality;
+
+    @Column(name = "character_background", columnDefinition = "TEXT")
+    private String characterBackground;
+
+    @Column(name = "character_motivation", columnDefinition = "TEXT")
+    private String characterMotivation;
+
     @Column(name = "created_at" , nullable = false)
     private Instant createdAt;
 

@@ -152,7 +152,8 @@ class CharacterServiceTest {
 
     @Test
     void createCharacter_shouldSaveCharacter_whenUserOwnsWorld() {
-        CreateCharacterDto dto = new CreateCharacterDto("Lucian Varek", "Human", 34, "Test character", "Eisenmarkian");
+        CreateCharacterDto dto = new CreateCharacterDto("Lucian Varek", "Human", 34, "Test character", "Eisenmarkian",
+                null, null, null, null, null, null, null);
         when(userService.getCurrentUser()).thenReturn(testUser);
         when(worldRepo.findByWorldIdAndOwner(2L, testUser)).thenReturn(Optional.of(testWorld));
         when(characterRepo.save(any(WorldCharacter.class))).thenAnswer(invocation -> {
@@ -163,6 +164,13 @@ class CharacterServiceTest {
 
         CharacterResponseDto result = characterService.createCharacter(dto, 2L);
         assertNotNull(result);
+        assertNull(result.characterAlias());
+        assertNull(result.characterGender());
+        assertNull(result.characterOccupation());
+        assertNull(result.characterAppearance());
+        assertNull(result.characterPersonality());
+        assertNull(result.characterBackground());
+        assertNull(result.characterMotivation());
         assertEquals(10L, result.characterId());
         assertEquals("Lucian Varek", result.characterName());
         assertEquals("Human", result.characterSpecies());
@@ -179,7 +187,8 @@ class CharacterServiceTest {
 
     @Test
     void createCharacter_shouldUseEntityReturnedBySave() {
-        CreateCharacterDto dto = new CreateCharacterDto("Lucian Varek", "Human", 34, "Test character", "Eisenmarkian");
+        CreateCharacterDto dto = new CreateCharacterDto("Lucian Varek", "Human", 34, "Test character", "Eisenmarkian",
+                null, null, null, null, null, null, null);
         when(userService.getCurrentUser()).thenReturn(testUser);
         when(worldRepo.findByWorldIdAndOwner(2L, testUser)).thenReturn(Optional.of(testWorld));
         when(characterRepo.save(any(WorldCharacter.class))).thenReturn(testCharacter);
@@ -192,7 +201,8 @@ class CharacterServiceTest {
 
     @Test
     void createCharacter_shouldThrow_whenUserDoesNotOwnWorld() {
-        CreateCharacterDto dto = new CreateCharacterDto("Lucian Varek", "Human", 34, "Test character", "Eisenmarkian");
+        CreateCharacterDto dto = new CreateCharacterDto("Lucian Varek", "Human", 34, "Test character", "Eisenmarkian",
+                null, null, null, null, null, null, null);
         when(userService.getCurrentUser()).thenReturn(testUser);
         when(worldRepo.findByWorldIdAndOwner(99L, testUser)).thenReturn(Optional.empty());
         assertThrows(WorldNotFound.class, () -> characterService.createCharacter(dto, 99L));
@@ -203,7 +213,8 @@ class CharacterServiceTest {
 
     @Test
     void updateCharacter_shouldUpdateProvidedFields_whenOwnedByCurrentUser() {
-        UpdateCharacterDto dto = new UpdateCharacterDto("Lucian Updated", null, 35, "Updated description", null);
+        UpdateCharacterDto dto = new UpdateCharacterDto("Lucian Updated", null, 35, "Updated description", null,
+                null, null, null, null, null, null, null);
         when(userService.getCurrentUser()).thenReturn(testUser);
         when(characterRepo.findByCharacterIdAndWorldOwner(10L, testUser)).thenReturn(Optional.of(testCharacter));
         when(characterRepo.save(testCharacter)).thenReturn(testCharacter);
@@ -220,7 +231,8 @@ class CharacterServiceTest {
 
     @Test
     void updateCharacter_shouldOnlyUpdateNonNullFields() {
-        UpdateCharacterDto dto = new UpdateCharacterDto(null, "Half-Devil", null, null, "Alta-Rivan");
+        UpdateCharacterDto dto = new UpdateCharacterDto(null, "Half-Devil", null, null, "Alta-Rivan",
+                null, null, null, null, null, null, null);
         when(userService.getCurrentUser()).thenReturn(testUser);
         when(characterRepo.findByCharacterIdAndWorldOwner(10L, testUser)).thenReturn(Optional.of(testCharacter));
         when(characterRepo.save(testCharacter)).thenReturn(testCharacter);
@@ -236,7 +248,8 @@ class CharacterServiceTest {
 
     @Test
     void updateCharacter_shouldThrow_whenCharacterNotOwnedByCurrentUser() {
-        UpdateCharacterDto dto = new UpdateCharacterDto("Updated", null, null, null, null);
+        UpdateCharacterDto dto = new UpdateCharacterDto("Updated", null, null, null, null,
+                null, null, null, null, null, null, null);
         when(userService.getCurrentUser()).thenReturn(testUser);
         when(characterRepo.findByCharacterIdAndWorldOwner(99L, testUser)).thenReturn(Optional.empty());
         assertThrows(CharacterNotFound.class, () -> characterService.updateCharacter(99L, dto));
@@ -266,7 +279,8 @@ class CharacterServiceTest {
 
     @Test
     void transformFromDto_shouldCreateCharacterWithCorrectWorld() {
-        CreateCharacterDto dto = new CreateCharacterDto("Lucian Varek", "Human", 34, "Test character", "Eisenmarkian");
+        CreateCharacterDto dto = new CreateCharacterDto("Lucian Varek", "Human", 34, "Test character", "Eisenmarkian",
+                null, null, null, null, null, null, null);
         WorldCharacter result = characterService.transformFromDto(dto, testWorld);
         assertEquals("Lucian Varek", result.getCharacterName());
         assertEquals("Human", result.getCharacterSpecies());
@@ -286,5 +300,47 @@ class CharacterServiceTest {
         assertEquals("Test character", result.characterDescription());
         assertEquals("Eisenmarkian", result.characterNationality());
         assertEquals(2L, result.worldId());
+    }
+
+    @Test
+    void createCharacter_shouldMapOptionalFieldsToSavedEntityAndResponse() {
+        CreateCharacterDto dto = new CreateCharacterDto("Lucian", "Human", 34, "", "",
+                "Rook", "Male", "Scout", "Tall", "Calm", "Exiled", "Return home");
+        when(userService.getCurrentUser()).thenReturn(testUser);
+        when(worldRepo.findByWorldIdAndOwner(2L, testUser)).thenReturn(Optional.of(testWorld));
+        when(characterRepo.save(any(WorldCharacter.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        CharacterResponseDto result = characterService.createCharacter(dto, 2L);
+        assertEquals("Rook", result.characterAlias());
+        assertEquals("Male", result.characterGender());
+        assertEquals("Scout", result.characterOccupation());
+        assertEquals("Tall", result.characterAppearance());
+        assertEquals("Calm", result.characterPersonality());
+        assertEquals("Exiled", result.characterBackground());
+        assertEquals("Return home", result.characterMotivation());
+    }
+
+    @Test
+    void updateCharacter_shouldChangeOneOptionalFieldAndKeepTheOthers() {
+        testCharacter.setCharacterAlias("Rook");
+        testCharacter.setCharacterGender("Male");
+        testCharacter.setCharacterOccupation("Scout");
+        testCharacter.setCharacterAppearance("Tall");
+        testCharacter.setCharacterPersonality("Calm");
+        testCharacter.setCharacterBackground("Exiled");
+        testCharacter.setCharacterMotivation("Return home");
+        when(userService.getCurrentUser()).thenReturn(testUser);
+        when(characterRepo.findByCharacterIdAndWorldOwner(10L, testUser)).thenReturn(Optional.of(testCharacter));
+        when(characterRepo.save(testCharacter)).thenReturn(testCharacter);
+
+        UpdateCharacterDto dto = new UpdateCharacterDto(null, null, null, null, null, "", null, null, null, null, null, null);
+        CharacterResponseDto result = characterService.updateCharacter(10L, dto);
+        assertEquals("", result.characterAlias());
+        assertEquals("Male", result.characterGender());
+        assertEquals("Scout", result.characterOccupation());
+        assertEquals("Tall", result.characterAppearance());
+        assertEquals("Calm", result.characterPersonality());
+        assertEquals("Exiled", result.characterBackground());
+        assertEquals("Return home", result.characterMotivation());
     }
 }

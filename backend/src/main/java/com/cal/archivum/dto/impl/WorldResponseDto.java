@@ -1,6 +1,4 @@
 package com.cal.archivum.dto.impl;
 
-import jakarta.validation.constraints.Size;
-
-public record WorldResponseDto(Long worldId , String worldName , String worldDesc) {
-}
+public record WorldResponseDto(Long worldId, String worldName, String worldDesc, String worldGenre, String worldEra,
+                               String worldHistory, String worldNotes) {}

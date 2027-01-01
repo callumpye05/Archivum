@@ -105,12 +105,15 @@ class ResourceOwnershipTest {
         userB.setUserHashedPassword(passwordEncoder.encode("password"));
         userRepository.save(userB);
 
-        updateWorld = new UpdateWorldDto("NewName", null);
-        createWorld = new CreateWorldDto("NewWorld", "NewDescription");
-        createCharDto = new CreateCharacterDto("test2", "human", 22, "test char", "french");
-        createLocationDto = new CreateLocationDto("test2", CITY, "test location");
-        updateLocationDto = new UpdateLocationDto("NewLocation", LocationType.LANDMARK, "New description");
-        updateCharDto = new UpdateCharacterDto("NewName", "genii", 23, "New description", "british");
+        updateWorld = new UpdateWorldDto("NewName", null, null, null, null, null);
+        createWorld = new CreateWorldDto("NewWorld", "NewDescription", null, null, null, null);
+        createCharDto = new CreateCharacterDto("test2", "human", 22, "test char", "french",
+                null, null, null, null, null, null, null);
+        createLocationDto = new CreateLocationDto("test2", CITY, "test location", null, null, null, null);
+        updateLocationDto = new UpdateLocationDto("NewLocation", LocationType.LANDMARK, "New description",
+                null, null, null, null);
+        updateCharDto = new UpdateCharacterDto("NewName", "genii", 23, "New description", "british",
+                null, null, null, null, null, null, null);
     }
 
     // GET: OWNERSHIP AND SAFE DTO RESPONSES

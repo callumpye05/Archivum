@@ -16,4 +16,18 @@ public interface CharacterDto {
 
 
     String characterNationality();
+
+    String characterAlias();
+
+    String characterGender();
+
+    String characterOccupation();
+
+    String characterAppearance();
+
+    String characterPersonality();
+
+    String characterBackground();
+
+    String characterMotivation();
 }
